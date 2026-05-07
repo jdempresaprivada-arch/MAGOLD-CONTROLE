@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAGOLD · Gestão de Luxo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-dark: #B28B2E;
+            --lux-bg: #0C0B0A;
+        }
+        body { background: #F4F2ED; font-family: 'Inter', sans-serif; padding-bottom: 50px; }
+        
+        .header-lux {
+            background: var(--lux-bg);
+            color: white;
+            padding: 15px 0;
+            border-bottom: 3px solid var(--gold);
+        }
+        #hora { font-size: 1.5rem; color: var(--gold); font-weight: bold; margin: 0; }
+        #data { font-size: 0.8rem; text-transform: uppercase; color: #aaa; }
+
+        .card-premium { background: white; border-radius: 20px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: white; border: none; border-radius: 50px; font-weight: 600; }
+        
+        .whatsapp-btn { color: #25D366; background: rgba(37, 211, 102, 0.1); border: none; border-radius: 50px; padding: 5px 12px; }
+        .btn-edit { color: #0d6efd; background: rgba(13, 110, 253, 0.1); border: none; border-radius: 50px; padding: 5px 12px; }
+        .btn-delete { color: #dc3545; background: rgba(220, 53, 69, 0.1); border: none; border-radius: 50px; padding: 5px 12px; }
+
+        .avatar { width: 40px; height: 40px; background: #f5e7c8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #4a3920; }
+        .stock-img { width: 100%; height: 180px; object-fit: cover; background: #eee; }
+    </style>
+</head>
+<body>
+
+<header class="header-lux mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="m-0 fw-bold"><i class="fas fa-crown text-warning me-2"></i>MAGOLD</h4>
+            <small class="text-muted">GESTÃO DE ALTO PADRÃO</small>
+        </div>
+        <div class="text-end">
+            <p id="hora">00:00:00</p>
+            <p id="data">Carregando...</p>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <ul class="nav nav-pills justify-content-center mb-4">
+        <li class="nav-item"><button class="nav-link active" id="btn-vendas" onclick="showSection('vendas')">Clientes</button></li>
+        <li class="nav-item"><button class="nav-link text-dark" id="btn-estoque" onclick="showSection('estoque')">Estoque</button></li>
+    </ul>
+
+    <div id="section-vendas">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold m-0">LISTA DE CLIENTES</h5>
+            <button class="btn btn-gold px-4" onclick="abrirModalCliente()">
+                <i class="fas fa-plus-circle me-1"></i> Nova Venda
+            </button>
+        </div>
+        <div class="card-premium p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Joia</th>
+                            <th>Vencimento</th>
+                            <th>Saldo</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaClientes"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-estoque" class="d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold m-0">ACERVO DE JOIAS</h5>
+            <button class="btn btn-dark rounded-pill px-4" onclick="abrirModalEstoque()">
+                <i class="fas fa-plus me-1"></i> Adicionar Peça
+            </button>
+        </div>
+        <div class="row g-4" id="gradeEstoque"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCliente" tabindex="-1">
+    <div class="modal-dialog modal-lg border-0">
+        <div class="modal-content" style="border-radius:20px;">
+            <div class="modal-header">
+                <h5 class="fw-bold" id="modalTitulo">Nova Venda</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formVenda" class="row g-3">
+                    <input type="hidden" id="vId"> <div class="col-md-6"><label class="form-label">Nome</label><input type="text" id="vNome" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label">WhatsApp</label><input type="number" id="vWhats" class="form-control"></div>
+                    <div class="col-md-8"><label class="form-label">Joias Adquiridas</label><input type="text" id="vJoia" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">Vencimento</label><input type="date" id="vData" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label">Valor Total (R$)</label><input type="number" id="vTotal" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label">Desconto (%)</label><input type="number" id="vDesc" class="form-control" value="0"></div>
+                    <div class="col-md-4"><label class="form-label">Vales Pagos (R$)</label><input type="number" id="vVales" class="form-control" value="0"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-gold px-5" onclick="salvarVenda()">Confirmar e Salvar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEstoque" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0" style="border-radius:20px;">
+            <div class="modal-body p-4">
+                <h5 class="fw-bold mb-3">Nova Peça</h5>
+                <div class="mb-3"><label>Referência</label><input type="text" id="eRef" class="form-control"></div>
+                <div class="mb-3"><label>Descrição</label><input type="text" id="eNome" class="form-control"></div>
+                <div class="mb-3"><label>Preço (R$)</label><input type="number" id="ePreco" class="form-control"></div>
+                <div class="mb-3">
+                    <label>Foto da Joia (Arquivo JPG/PNG)</label>
+                    <input type="file" id="eFotoFile" class="form-control" accept="image/*">
+                </div>
+                <button class="btn btn-dark w-100" onclick="salvarEstoque()">Adicionar ao Acervo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let clientes = [];
+    let estoque = [];
+
+    // RELÓGIO
+    function atualizarRelogio() {
+        const agora = new Date();
+        document.getElementById('hora').innerText = agora.toLocaleTimeString('pt-BR');
+        document.getElementById('data').innerText = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    function showSection(section) {
+        document.getElementById('section-vendas').classList.toggle('d-none', section !== 'vendas');
+        document.getElementById('section-estoque').classList.toggle('d-none', section !== 'estoque');
+        document.getElementById('btn-vendas').classList.toggle('active', section === 'vendas');
+        document.getElementById('btn-estoque').classList.toggle('active', section === 'estoque');
+    }
+
+    // CLIENTES: ABRIR MODAL (NOVO OU EDITAR)
+    function abrirModalCliente(id = null) {
+        const form = document.getElementById('formVenda');
+        form.reset();
+        document.getElementById('vId').value = "";
+        document.getElementById('modalTitulo').innerText = "Nova Venda";
+
+        if (id) {
+            const c = clientes.find(item => item.id === id);
+            if (c) {
+                document.getElementById('vId').value = c.id;
+                document.getElementById('vNome').value = c.nome;
+                document.getElementById('vWhats').value = c.whats;
+                document.getElementById('vJoia').value = c.joia;
+                document.getElementById('vData').value = c.vencimento;
+                document.getElementById('vTotal').value = c.totalBruto;
+                document.getElementById('vDesc').value = c.desconto;
+                document.getElementById('vVales').value = c.vales;
+                document.getElementById('modalTitulo').innerText = "Editar Cliente";
+            }
+        }
+        new bootstrap.Modal(document.getElementById('modalCliente')).show();
+    }
+
+    function salvarVenda() {
+        const id = document.getElementById('vId').value;
+        const total = parseFloat(document.getElementById('vTotal').value) || 0;
+        const desc = parseFloat(document.getElementById('vDesc').value) || 0;
+        const vales = parseFloat(document.getElementById('vVales').value) || 0;
+        const saldo = total - (total * (desc / 100)) - vales;
+
+        const dados = {
+            id: id ? parseInt(id) : Date.now(),
+            nome: document.getElementById('vNome').value,
+            whats: document.getElementById('vWhats').value,
+            joia: document.getElementById('vJoia').value,
+            vencimento: document.getElementById('vData').value,
+            totalBruto: total,
+            desconto: desc,
+            vales: vales,
+            saldo: saldo
+        };
+
+        if (id) {
+            const index = clientes.findIndex(c => c.id === parseInt(id));
+            clientes[index] = dados;
+        } else {
+            clientes.push(dados);
+        }
+
+        renderClientes();
+        bootstrap.Modal.getInstance(document.getElementById('modalCliente')).hide();
+    }
+
+    function renderClientes() {
+        const list = document.getElementById('listaClientes');
+        list.innerHTML = "";
+        clientes.forEach(c => {
+            list.innerHTML += `
+                <tr>
+                    <td><div class="d-flex align-items-center gap-2"><div class="avatar">${c.nome.charAt(0)}</div><b>${c.nome}</b></div></td>
+                    <td>${c.joia}</td>
+                    <td>${c.vencimento ? new Date(c.vencimento).toLocaleDateString('pt-BR') : '--'}</td>
+                    <td><b>R$ ${c.saldo.toFixed(2)}</b></td>
+                    <td class="text-center">
+                        <button class="whatsapp-btn me-1" onclick="zap('${c.whats}', '${c.nome}', ${c.saldo})"><i class="fab fa-whatsapp"></i></button>
+                        <button class="btn-edit me-1" onclick="abrirModalCliente(${c.id})"><i class="fas fa-pen"></i></button>
+                        <button class="btn-delete" onclick="excluirCliente(${c.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function excluirCliente(id) {
+        if(confirm("Excluir registro?")) {
+            clientes = clientes.filter(c => c.id !== id);
+            renderClientes();
+        }
+    }
+
+    function zap(num, nome, saldo) {
+        if(!num) return alert("Sem número!");
+        const msg = encodeURIComponent(`Olá ${nome}, passando para atualizar sua conta na MAGOLD. Saldo pendente: R$ ${saldo.toFixed(2)}`);
+        window.open(`https://api.whatsapp.com/send?phone=${num}&text=${msg}`);
+    }
+
+    // ESTOQUE: LÓGICA DE FOTO EM ARQUIVO
+    function abrirModalEstoque() {
+        document.getElementById('eFotoFile').value = "";
+        new bootstrap.Modal(document.getElementById('modalEstoque')).show();
+    }
+
+    function salvarEstoque() {
+        const fileInput = document.getElementById('eFotoFile');
+        const reader = new FileReader();
+
+        const finalizar = (imgData = 'https://via.placeholder.com/200') => {
+            estoque.push({
+                id: Date.now(),
+                ref: document.getElementById('eRef').value,
+                nome: document.getElementById('eNome').value,
+                preco: parseFloat(document.getElementById('ePreco').value) || 0,
+                foto: imgData
+            });
+            renderEstoque();
+            bootstrap.Modal.getInstance(document.getElementById('modalEstoque')).hide();
+        };
+
+        if (fileInput.files && fileInput.files[0]) {
+            reader.onload = (e) => finalizar(e.target.result);
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            finalizar();
+        }
+    }
+
+    function renderEstoque() {
+        const grid = document.getElementById('gradeEstoque');
+        grid.innerHTML = "";
+        estoque.forEach(e => {
+            grid.innerHTML += `
+                <div class="col-6 col-md-3">
+                    <div class="card-premium h-100">
+                        <img src="${e.foto}" class="stock-img">
+                        <div class="p-3 text-center">
+                            <small class="text-muted d-block mb-1">${e.ref}</small>
+                            <h6 class="fw-bold">${e.nome}</h6>
+                            <p class="text-warning fw-bold">R$ ${e.preco.toFixed(2)}</p>
+                            <button class="btn btn-sm btn-outline-danger w-100" onclick="excluirJoia(${e.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function excluirJoia(id) {
+        if(confirm("Remover joia?")) {
+            estoque = estoque.filter(e => e.id !== id);
+            renderEstoque();
+        }
+    }
+</script>
+</body>
+</html>
